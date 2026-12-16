@@ -1,0 +1,226 @@
+---
+// Dárky v patičce: návštěvník zadá kód ze šifry a web ho pošle na dárek (Google Drive).
+// Odkaz je v src/data/darek.ts zašifrovaný tím kódem, takže ve zdrojáku webu není
+// ani kód, ani odkaz. Nový kód / odkaz: npm run darek -- "KÓD" "odkaz".
+import { darek } from '../data/darek';
+import { jazykZUrl, t } from '../i18n';
+
+const lang = jazykZUrl(Astro.url);
+const hlasky = t(
+  lang,
+  { prazdne: 'Nejdřív zadej kód.', overuji: 'Ověřuji…', spatne: 'Tenhle kód to není. Zkus šifru ještě jednou.', ok: 'Správně! Tady najdeš svoje dárky:', zkopirovano: 'Zkopírováno' },
+  { prazdne: 'Enter the code first.', overuji: 'Checking…', spatne: 'That’s not the code. Give the cipher another go.', ok: 'Correct! Here are your gifts:', zkopirovano: 'Copied' },
+);
+---
+<form class="darek" data-darek data-sifra={JSON.stringify(darek)} data-hlasky={JSON.stringify(hlasky)} novalidate>
+  <div class="darek__text">
+    <h2 class="darek__nadpis">{t(lang, 'Dárky', 'Gifts')}</h2>
+    <p class="darek__popis">{t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}</p>
+  </div>
+  <div class="darek__ovladani">
+    <label class="darek__pole">
+      <span class="sr-only">{t(lang, 'Kód ze šifry', 'Code from the cipher')}</span>
+      <input type="text" name="kod" placeholder={t(lang, 'Kód ze šifry', 'Code from the cipher')} autocomplete="off" autocapitalize="characters" spellcheck="false" />
+    </label>
+    <button type="submit" class="btn btn--accent darek__btn">{t(lang, 'Odemknout', 'Unlock')}</button>
+  </div>
+  <p class="darek__stav" data-darek-stav aria-live="polite"></p>
+  <div class="darek__vysledek" data-darek-vysledek hidden>
+    <a class="darek__odkaz" data-darek-odkaz target="_blank" rel="noopener"></a>
+    <button type="button" class="btn btn--dark darek__kopirovat" data-darek-kopirovat>{t(lang, 'Kopírovat odkaz', 'Copy link')}</button>
+  </div>
+</form>
+
+<script>
+  // Musí odpovídat normalizuj() ve scripts/darek.mjs: bez diakritiky, mezer a interpunkce, velkými písmeny.
+  const normalizuj = (s: string) =>
+    s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+  const zB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  async function rozsifruj(kod: string, sifra: { iterace: number; sul: string; iv: string; data: string }) {
+    const zaklad = await crypto.subtle.importKey('raw', new TextEncoder().encode(kod), 'PBKDF2', false, ['deriveKey']);
+    const klic = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: zB64(sifra.sul), iterations: sifra.iterace, hash: 'SHA-256' },
+      zaklad,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    );
+    const text = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: zB64(sifra.iv) }, klic, zB64(sifra.data));
+    return new TextDecoder().decode(text);
+  }
+
+  document.querySelectorAll<HTMLFormElement>('[data-darek]').forEach((form) => {
+    const stav = form.querySelector<HTMLElement>('[data-darek-stav]')!;
+    const pole = form.querySelector<HTMLInputElement>('input[name=kod]')!;
+    const tlacitko = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const vysledek = form.querySelector<HTMLElement>('[data-darek-vysledek]')!;
+    const odkazEl = form.querySelector<HTMLAnchorElement>('[data-darek-odkaz]')!;
+    const kopirovat = form.querySelector<HTMLButtonElement>('[data-darek-kopirovat]')!;
+    const popisekKopirovat = kopirovat.textContent;
+
+    kopirovat.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(odkazEl.href);
+      } catch {
+        // starší prohlížeče: aspoň označit odkaz, ať jde zkopírovat ručně
+        getSelection()?.selectAllChildren(odkazEl);
+        return;
+      }
+      kopirovat.textContent = hlasky.zkopirovano;
+      setTimeout(() => (kopirovat.textContent = popisekKopirovat), 2000);
+    });
+    const sifra = JSON.parse(form.dataset.sifra ?? '{}');
+    const hlasky = JSON.parse(form.dataset.hlasky ?? '{}');
+    const ukaz = (text: string, chyba = false) => {
+      stav.textContent = text;
+      form.classList.toggle('darek--chyba', chyba);
+    };
+
+    pole.addEventListener('input', () => form.classList.contains('darek--chyba') && ukaz(''));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const kod = normalizuj(pole.value);
+      if (!kod) {
+        ukaz(hlasky.prazdne, true);
+        pole.focus();
+        return;
+      }
+      ukaz(hlasky.overuji);
+      tlacitko.disabled = true;
+      try {
+        const odkaz = await rozsifruj(kod, sifra);
+        if (!/^https:\/\//.test(odkaz)) throw new Error('neplatný odkaz');
+        ukaz(hlasky.ok);
+        odkazEl.href = odkaz;
+        odkazEl.textContent = odkaz;
+        vysledek.hidden = false;
+      } catch {
+        vysledek.hidden = true;
+        ukaz(hlasky.spatne, true);
+        pole.select();
+      } finally {
+        tlacitko.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .darek {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 12px 48px;
+    padding: 32px 0;
+    border-top: 1px solid var(--fg-16);
+    border-bottom: 1px solid var(--fg-16);
+  }
+  .darek__nadpis {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--fg);
+  }
+  .darek__popis {
+    margin: 0;
+    font-size: 17px;
+    color: var(--fg-60);
+  }
+  .darek__ovladani {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .darek__pole input {
+    width: 280px;
+    padding: 0 0 12px;
+    border: 0;
+    border-bottom: 1px solid var(--fg-24);
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    transition: border-color 0.2s ease;
+  }
+  .darek__pole input::placeholder {
+    letter-spacing: 0;
+    color: var(--fg-30);
+  }
+  .darek__pole input:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+  }
+  .darek--chyba .darek__pole input {
+    border-bottom-color: var(--danger-5);
+  }
+  .darek__btn:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+  .darek__stav {
+    grid-column: 2;
+    min-height: 1.4em;
+    margin: 0;
+    font-size: 15px;
+    color: var(--fg-50);
+  }
+  .darek__vysledek {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 20px 24px;
+    border-radius: 24px;
+    background: var(--fg-8);
+  }
+  .darek__vysledek[hidden] {
+    display: none;
+  }
+  .darek__odkaz {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 17px;
+    color: var(--fg);
+    transition: color var(--hover);
+  }
+  .darek__odkaz:hover {
+    color: var(--accent-5);
+  }
+  .darek__kopirovat {
+    flex: none;
+  }
+  .darek--chyba .darek__stav {
+    color: var(--danger-5);
+  }
+  @media (max-width: 900px) {
+    .darek {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .darek__ovladani {
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .darek__pole {
+      flex: 1 1 200px;
+    }
+    .darek__pole input {
+      width: 100%;
+    }
+    .darek__vysledek {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .darek__stav {
+      grid-column: 1;
+      margin-top: -12px;
+    }
+  }
+</style>

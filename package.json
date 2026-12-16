@@ -10,7 +10,8 @@
     "check": "astro check",
     "release": "npm version minor",
     "release:patch": "npm version patch",
-    "cv": "astro build && node scripts/cv.mjs"
+    "cv": "astro build && node scripts/cv.mjs",
+    "darek": "node scripts/darek.mjs"
   },
   "dependencies": {
     "astro": "^5.18.2",
