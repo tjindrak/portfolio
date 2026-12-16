@@ -7,8 +7,6 @@ const lang = jazykZUrl(Astro.url);
 ---
 <Base title={t(lang, 'Dárky', 'Gifts')} description={t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}>
   <section class="container darky">
-    <!-- klíč k šifře, schovaný jako slovo v pozadí -->
-    <p class="bg-word darky__slovo" aria-hidden="true" data-pismena="zespodu">DAREK</p>
     <h1 class="title-xl darky__nadpis"><span class="maska"><span style="--d:0.15s">{t(lang, 'Dárky', 'Gifts')}</span></span></h1>
     <p class="lead gradient-text gradient-text--soft darky__text nacti" style="--d:0.3s">{t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}</p>
     <div class="darky__formular nacti" style="--d:0.45s"><Darek /></div>
@@ -25,21 +23,6 @@ const lang = jazykZUrl(Astro.url);
     padding-block: 160px 0;
     text-align: center;
   }
-  .darky {
-    position: relative;
-  }
-  .darky__slovo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -62%);
-    color: rgb(var(--fg-rgb) / 0.035);
-  }
-  .darky__nadpis,
-  .darky__text,
-  .darky__formular {
-    position: relative;
-  }
   .darky__text {
     max-width: 720px;
     margin-top: 16px;
@@ -49,12 +32,6 @@ const lang = jazykZUrl(Astro.url);
     margin-top: 56px;
   }
   @media (max-width: 720px) {
-    .darky__slovo {
-      position: absolute !important;
-      top: 120px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
     .darky {
       min-height: 80svh;
       padding-top: 140px;
