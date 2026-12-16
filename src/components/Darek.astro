@@ -1,5 +1,5 @@
 ---
-// Dárky v patičce: návštěvník zadá kód ze šifry a web ho pošle na dárek (Google Drive).
+// Dárky (stránka /darky): návštěvník zadá kód ze šifry a ukáže se mu odkaz na dárky (Google Drive).
 // Odkaz je v src/data/darek.ts zašifrovaný tím kódem, takže ve zdrojáku webu není
 // ani kód, ani odkaz. Nový kód / odkaz: npm run darek -- "KÓD" "odkaz".
 import { darek } from '../data/darek';
@@ -13,18 +13,14 @@ const hlasky = t(
 );
 ---
 <form class="darek" data-darek data-sifra={JSON.stringify(darek)} data-hlasky={JSON.stringify(hlasky)} novalidate>
-  <div class="darek__text">
-    <h2 class="darek__nadpis">{t(lang, 'Dárky', 'Gifts')}</h2>
-    <p class="darek__popis">{t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}</p>
-    <p class="darek__napoveda">
-      {t(lang, 'Klíč: ', 'Key: ')}<strong>DAREK</strong>.
-      {t(
-        lang,
-        'Každé písmeno šifry posuň v abecedě doprava o tolik, kolik má písmeno klíče (A = 0, B = 1 … Z = 25), klíč se opakuje dokola. Jen abeceda A–Z, bez háčků, čárek a ch.',
-        'Shift each letter of the cipher to the right by the value of the key letter (A = 0, B = 1 … Z = 25), repeating the key. Plain A–Z alphabet only.',
-      )}
-    </p>
-  </div>
+  <p class="darek__napoveda">
+    {t(lang, 'Klíč: ', 'Key: ')}<strong>DAREK</strong>.
+    {t(
+      lang,
+      'Každé písmeno šifry posuň v abecedě doprava o tolik, kolik má písmeno klíče (A = 0, B = 1 … Z = 25), klíč se opakuje dokola. Jen abeceda A–Z, bez háčků, čárek a ch.',
+      'Shift each letter of the cipher to the right by the value of the key letter (A = 0, B = 1 … Z = 25), repeating the key. Plain A–Z alphabet only.',
+    )}
+  </p>
   <div class="darek__ovladani">
     <label class="darek__pole">
       <span class="sr-only">{t(lang, 'Kód ze šifry', 'Code from the cipher')}</span>
@@ -117,54 +113,50 @@ const hlasky = t(
 
 <style>
   .darek {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 12px 48px;
-    padding: 32px 0;
-    border-top: 1px solid var(--fg-16);
-    border-bottom: 1px solid var(--fg-16);
-  }
-  .darek__nadpis {
-    margin: 0 0 8px;
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--fg);
-  }
-  .darek__popis {
-    margin: 0;
-    font-size: 17px;
-    color: var(--fg-60);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+    text-align: center;
   }
   .darek__napoveda {
     max-width: 560px;
-    margin: 12px 0 0;
-    font-size: 15px;
-    line-height: 1.45;
-    color: var(--fg-50);
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--fg-60);
   }
   .darek__napoveda strong {
     font-weight: 500;
     letter-spacing: 0.04em;
-    color: var(--fg-80);
+    color: var(--fg);
   }
   .darek__ovladani {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 24px;
+    width: 100%;
+  }
+  .darek__pole {
+    flex: 1 1 auto;
+    max-width: 400px;
   }
   .darek__pole input {
-    width: 280px;
-    padding: 0 0 12px;
+    width: 100%;
+    padding: 0 0 14px;
     border: 0;
     border-bottom: 1px solid var(--fg-24);
     border-radius: 0;
     background: none;
     font: inherit;
-    font-size: 20px;
+    font-size: 24px;
     line-height: 1.25;
     letter-spacing: 0.04em;
+    text-align: center;
     color: var(--fg);
     transition: border-color 0.2s ease;
   }
@@ -184,21 +176,25 @@ const hlasky = t(
     cursor: progress;
   }
   .darek__stav {
-    grid-column: 2;
     min-height: 1.4em;
-    margin: 0;
+    margin: -12px 0 0;
     font-size: 15px;
     color: var(--fg-50);
   }
+  .darek--chyba .darek__stav {
+    color: var(--danger-5);
+  }
   .darek__vysledek {
-    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px 24px;
+    width: 100%;
+    margin-top: -12px;
     padding: 20px 24px;
     border-radius: 24px;
     background: var(--fg-8);
+    text-align: left;
   }
   .darek__vysledek[hidden] {
     display: none;
@@ -216,31 +212,19 @@ const hlasky = t(
   .darek__kopirovat {
     flex: none;
   }
-  .darek--chyba .darek__stav {
-    color: var(--danger-5);
-  }
-  @media (max-width: 900px) {
-    .darek {
-      grid-template-columns: 1fr;
+  @media (max-width: 720px) {
+    .darek__ovladani {
+      flex-direction: column;
       gap: 24px;
     }
-    .darek__ovladani {
-      flex-wrap: wrap;
-      gap: 20px;
-    }
     .darek__pole {
-      flex: 1 1 200px;
-    }
-    .darek__pole input {
       width: 100%;
+      max-width: none;
     }
     .darek__vysledek {
       flex-direction: column;
-      align-items: flex-start;
-    }
-    .darek__stav {
-      grid-column: 1;
-      margin-top: -12px;
+      align-items: center;
+      text-align: center;
     }
   }
 </style>
