@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Darek from '../components/Darek.astro';
+import { jazykZUrl, t } from '../i18n';
+
+const lang = jazykZUrl(Astro.url);
+---
+<Base title={t(lang, 'Dárky', 'Gifts')} description={t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}>
+  <section class="container darky">
+    <h1 class="title-xl darky__nadpis"><span class="maska"><span style="--d:0.15s">{t(lang, 'Dárky', 'Gifts')}</span></span></h1>
+    <p class="lead gradient-text gradient-text--soft darky__text nacti" style="--d:0.3s">{t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}</p>
+    <div class="darky__formular nacti" style="--d:0.45s"><Darek /></div>
+  </section>
+</Base>
+
+<style>
+  .darky {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    padding-block: 160px 0;
+    text-align: center;
+  }
+  .darky__text {
+    max-width: 720px;
+    margin-top: 16px;
+  }
+  .darky__formular {
+    width: 100%;
+    margin-top: 56px;
+  }
+  @media (max-width: 720px) {
+    .darky {
+      min-height: 80svh;
+      padding-top: 140px;
+    }
+    .darky__formular {
+      margin-top: 40px;
+    }
+  }
+</style>

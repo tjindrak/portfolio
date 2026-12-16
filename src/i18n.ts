@@ -10,6 +10,7 @@ const stranky = {
   omne: { cs: '/o-mne', en: '/en/about' },
   zivotopis: { cs: '/zivotopis', en: '/en/resume' },
   kontakt: { cs: '/kontakt', en: '/en/contact' },
+  darky: { cs: '/darky', en: '/en/gifts' },
 } as const;
 
 export type Stranka = keyof typeof stranky;
