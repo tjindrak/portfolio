@@ -1,10 +1,12 @@
 ---
 import { site, version, commit } from '../data/site';
 import { jazykZUrl, t } from '../i18n';
+import Darek from './Darek.astro';
 const lang = jazykZUrl(Astro.url);
 const year = new Date().getFullYear();
 ---
 <footer class="footer container">
+  <Darek />
   <div class="footer__inner">
     <p class="footer__copy">
       © {year} {site.name}
