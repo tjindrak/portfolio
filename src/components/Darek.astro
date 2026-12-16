@@ -14,11 +14,10 @@ const hlasky = t(
 ---
 <form class="darek" data-darek data-sifra={JSON.stringify(darek)} data-hlasky={JSON.stringify(hlasky)} novalidate>
   <p class="darek__napoveda">
-    {t(lang, 'Klíč: ', 'Key: ')}<strong>DAREK</strong>.
     {t(
       lang,
-      'Každé písmeno šifry posuň v abecedě doprava o tolik, kolik má písmeno klíče (A = 0, B = 1 … Z = 25), klíč se opakuje dokola. Jen abeceda A–Z, bez háčků, čárek a ch.',
-      'Shift each letter of the cipher to the right by the value of the key letter (A = 0, B = 1 … Z = 25), repeating the key. Plain A–Z alphabet only.',
+      'Nápověda: písmena šifry posuň v abecedě doprava (jen A–Z, bez háčků, čárek a ch). První písmeno o 1, druhé o 2… a dál posun lineárně roste.',
+      'Hint: shift the letters of the cipher to the right in the alphabet (plain A–Z only). The first letter by 1, the second by 2… and the shift keeps growing linearly.',
     )}
   </p>
   <div class="darek__ovladani">
@@ -128,11 +127,6 @@ const hlasky = t(
     font-size: 17px;
     line-height: 1.5;
     color: var(--fg-60);
-  }
-  .darek__napoveda strong {
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--fg);
   }
   .darek__ovladani {
     display: flex;
