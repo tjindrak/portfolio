@@ -2,7 +2,7 @@
 // Odkaz na dárek zašifrovaný kódem ze šifry (PBKDF2-SHA256 + AES-GCM).
 export const darek = {
   iterace: 250000,
-  sul: '92AsWhVu+1lnGJGPmExLKQ==',
-  iv: '6yJhrx0XeloeB6wj',
-  data: 'UbFES5JRx75UtrgwLMNWwTlH/biA0dd5W+t9lBNjIiEVKZNs6pZN2/E6wXvg2PuBf4GBDgLf0Tapd2nFPtaW6tkEZbPGXdYv1QdSB+BSsSLrsnyTJyR5PS2uzmKT66ROEt4EdQ==',
+  sul: 'fzs++aMkv4zjFmSCvq+KAQ==',
+  iv: 'YV8VxG/4zmoMUgkZ',
+  data: 'QMOBXOI0Wb+8CuzByEjzGBAaIwv/v/CQ8BF9nm/6XfMq54zfAJTsqSNUBnnuIzdqmpKe2wyIpuEF0hZqsx/ED1LTMh9qrwQNQwdVVh9DhuC+TW7LdQFtmK2eeoLCnnRuBE98SA==',
 };
