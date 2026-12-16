@@ -16,6 +16,14 @@ const hlasky = t(
   <div class="darek__text">
     <h2 class="darek__nadpis">{t(lang, 'Dárky', 'Gifts')}</h2>
     <p class="darek__popis">{t(lang, 'Vyluštil jsi šifru? Zadej kód a dárek je tvůj.', 'Cracked the cipher? Enter the code and the gift is yours.')}</p>
+    <p class="darek__napoveda">
+      {t(lang, 'Klíč: ', 'Key: ')}<strong>DAREK</strong>.
+      {t(
+        lang,
+        'Každé písmeno šifry posuň v abecedě doprava o tolik, kolik má písmeno klíče (A = 0, B = 1 … Z = 25), klíč se opakuje dokola. Jen abeceda A–Z, bez háčků, čárek a ch.',
+        'Shift each letter of the cipher to the right by the value of the key letter (A = 0, B = 1 … Z = 25), repeating the key. Plain A–Z alphabet only.',
+      )}
+    </p>
   </div>
   <div class="darek__ovladani">
     <label class="darek__pole">
@@ -128,6 +136,18 @@ const hlasky = t(
     margin: 0;
     font-size: 17px;
     color: var(--fg-60);
+  }
+  .darek__napoveda {
+    max-width: 560px;
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--fg-50);
+  }
+  .darek__napoveda strong {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--fg-80);
   }
   .darek__ovladani {
     display: flex;
